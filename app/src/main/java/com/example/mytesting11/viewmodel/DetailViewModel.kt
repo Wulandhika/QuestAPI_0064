@@ -1,6 +1,5 @@
 package com.example.mytesting11.viewmodel
 
-import android.annotation.SuppressLint
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -13,11 +12,12 @@ import com.example.mytesting11.uicontroller.route.DestinasiDetail
 import kotlinx.coroutines.launch
 import java.io.IOException
 import retrofit2.HttpException
-import retrofit2.Response
 
 sealed interface StatusUIDetail {
 
-    data class Success(val statusiswa: DataSiswa) : StatusUIDetail
+    data class Success(
+        val statusiswa: DataSiswa
+    ) : StatusUIDetail
 
     object Error : StatusUIDetail
 
@@ -30,40 +30,74 @@ class DetailViewModel(
 ) : ViewModel() {
 
     private val idSiswa: Int =
-        checkNotNull(savedStateHandle[DestinasiDetail.itemIdArg])
+        checkNotNull(
+            savedStateHandle[DestinasiDetail.itemIdArg]
+        )
 
-    var statusUIDetail: StatusUIDetail by mutableStateOf(StatusUIDetail.Loading)
+    var statusUIDetail: StatusUIDetail by mutableStateOf(
+        StatusUIDetail.Loading
+    )
         private set
 
-    init {
-        getSatuSiswa()
-    }
-
     fun getSatuSiswa() {
+
         viewModelScope.launch {
+
             statusUIDetail = StatusUIDetail.Loading
 
             statusUIDetail = try {
+
                 StatusUIDetail.Success(
-                    statusiswa = repositoryDataSiswa.getSatuSiswa(idSiswa)
+                    statusiswa =
+                        repositoryDataSiswa.getSatuSiswa(idSiswa)
                 )
+
             } catch (e: IOException) {
+
                 StatusUIDetail.Error
+
             } catch (e: HttpException) {
+
                 StatusUIDetail.Error
             }
         }
     }
 
-    @SuppressLint("SuspiciousIndentation")
-    suspend fun hapusSatuSiswa() {
-        val resp: Response<Void> =
-            repositoryDataSiswa.hapusSatuSiswa(idSiswa)
+    suspend fun hapusSatuSiswa(): Boolean {
 
-        if (resp.isSuccessful) {
-            println("Sukses Hapus Data : ${resp.message()}")
-        } else {
-            println("Gagal Hapus Data : ${resp.errorBody()}")
+        return try {
+
+            val response =
+                repositoryDataSiswa.hapusSatuSiswa(idSiswa)
+
+            if (response.isSuccessful) {
+
+                println(
+                    "Sukses Hapus Data: ${response.message()}"
+                )
+
+                true
+
+            } else {
+
+                println(
+                    "Gagal Hapus Data: ${response.errorBody()?.string()}"
+                )
+
+                false
+            }
+
+        } catch (e: IOException) {
+
+            println("Kesalahan koneksi: ${e.message}")
+
+            false
+
+        } catch (e: HttpException) {
+
+            println("Kesalahan HTTP: ${e.message}")
+
+            false
         }
     }
 }
