@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.mytesting11.repositori.AplikasiDataSiswa
+import com.example.mytesting11.uicontroller.route.EditViewModel
 
 fun CreationExtras.aplikasiDataSiswa(): AplikasiDataSiswa =
     (
@@ -33,5 +34,14 @@ object PenyediaViewModel {
                     .repositoryDataSiswa
             )
         }
-    }
+        initializer { DetailViewModel(
+            savedStateHandle = this.createSavedStateHandle(),
+            aplikasiDataSiswa().container.repositoryDataSiswa) }
+        initializer {
+            EditViewModel(
+                savedStateHandle = this.createSavedStateHandle(),
+                aplikasiDataSiswa().container.repositoryDataSiswa
+            )
+        }
+}
 }
